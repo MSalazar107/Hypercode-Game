@@ -39,6 +39,33 @@
     <ClInclude Include="Scenario.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="Combate.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Drones.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Hackeo.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Pistola.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Plataformas.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="ServerBox.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Victoria.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Clima.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="MuroCircuito.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="SkyDome.h">
       <Filter>Header Files</Filter>
     </ClInclude>

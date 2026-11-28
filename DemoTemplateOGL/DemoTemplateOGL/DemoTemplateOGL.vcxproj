@@ -29,27 +29,27 @@
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
     <ConfigurationType>Application</ConfigurationType>
     <UseDebugLibraries>true</UseDebugLibraries>
-    <PlatformToolset>v143</PlatformToolset>
+    <PlatformToolset>v145</PlatformToolset>
     <CharacterSet>Unicode</CharacterSet>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
     <ConfigurationType>Application</ConfigurationType>
     <UseDebugLibraries>false</UseDebugLibraries>
-    <PlatformToolset>v143</PlatformToolset>
+    <PlatformToolset>v145</PlatformToolset>
     <WholeProgramOptimization>true</WholeProgramOptimization>
     <CharacterSet>Unicode</CharacterSet>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
     <ConfigurationType>Application</ConfigurationType>
     <UseDebugLibraries>true</UseDebugLibraries>
-    <PlatformToolset>v143</PlatformToolset>
+    <PlatformToolset>v145</PlatformToolset>
     <CharacterSet>Unicode</CharacterSet>
     <WholeProgramOptimization>true</WholeProgramOptimization>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
     <ConfigurationType>Application</ConfigurationType>
     <UseDebugLibraries>false</UseDebugLibraries>
-    <PlatformToolset>v143</PlatformToolset>
+    <PlatformToolset>v145</PlatformToolset>
     <WholeProgramOptimization>true</WholeProgramOptimization>
     <CharacterSet>Unicode</CharacterSet>
   </PropertyGroup>
@@ -172,6 +172,16 @@
     <ClInclude Include="InputDevices\GamePadRR.h" />
     <ClInclude Include="Base\glext.h" />
     <ClInclude Include="Scenario.h" />
+    <ClInclude Include="Combate.h" />
+    <ClInclude Include="Drones.h" />
+    <ClInclude Include="Hackeo.h" />
+    <ClInclude Include="Pistola.h" />
+    <ClInclude Include="Plataformas.h" />
+    <ClInclude Include="ServerBox.h" />
+    <ClInclude Include="Victoria.h" />
+    <ClInclude Include="Clima.h" />
+    <ClInclude Include="MuroCircuito.h" />
+    <ClInclude Include="spritesec.h" />
     <ClInclude Include="KDTree\KDTree.h" />
     <ClInclude Include="InputDevices\KeyboardInput.h" />
     <ClInclude Include="Base\material.h" />

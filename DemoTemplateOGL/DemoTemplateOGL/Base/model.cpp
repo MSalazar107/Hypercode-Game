@@ -545,25 +545,23 @@ void Model::loadModel(string const& path, bool rotationX, bool rotationY)
 }
 
 // processes a node in a recursive fashion. Processes each individual mesh located at the node and repeats this process on its children nodes (if any).
-void Model::processNode(aiNode* node, const aiScene* scene, bool rotationX, bool rotationY)
+void Model::processNode(aiNode* node, const aiScene* scene, bool rotationX, bool rotationY, glm::mat4 parentTransform)
 {
-    // process each mesh located at the current node
+    glm::mat4 nodeTransform = UTILITIES_OGL::aiMatrix4x4ToGlm(node->mTransformation);
+    glm::mat4 globalTransform = parentTransform * nodeTransform;
+
     for (unsigned int i = 0; i < node->mNumMeshes; i++)
     {
-        // the node object only contains indices to index the actual objects in the scene. 
-        // the scene contains all the data, node is just to keep stuff organized (like relations between nodes).
         aiMesh* mesh = scene->mMeshes[node->mMeshes[i]];
-        processMesh(mesh, scene, rotationX, rotationY);
+        processMesh(mesh, scene, rotationX, rotationY, globalTransform);
     }
-    // after we've processed all of the meshes (if any) we then recursively process each of the children nodes
     for (unsigned int i = 0; i < node->mNumChildren; i++)
     {
-        processNode(node->mChildren[i], scene, rotationX, rotationY);
+        processNode(node->mChildren[i], scene, rotationX, rotationY, globalTransform);
     }
-
 }
 
-void Model::processMesh(aiMesh* mesh, const aiScene* scene, bool rotationX, bool rotationY)
+void Model::processMesh(aiMesh* mesh, const aiScene* scene, bool rotationX, bool rotationY, const glm::mat4& transform)
 {
     // data to fill
     vector<Vertex> vertices;
@@ -572,6 +570,7 @@ void Model::processMesh(aiMesh* mesh, const aiScene* scene, bool rotationX, bool
     vector<Material> materials;
 
     // walk through each of the mesh's vertices
+    glm::mat3 normalMatrix = glm::transpose(glm::inverse(glm::mat3(transform)));
     for (unsigned int i = 0; i < mesh->mNumVertices; i++)
     {
         Vertex vertex;
@@ -581,14 +580,14 @@ void Model::processMesh(aiMesh* mesh, const aiScene* scene, bool rotationX, bool
         vector.x = mesh->mVertices[i].x;
         vector.y = mesh->mVertices[i].y;
         vector.z = mesh->mVertices[i].z;
-        vertex.Position = vector;
+        vertex.Position = glm::vec3(transform * glm::vec4(vector, 1.0f));
         // normals
         if (mesh->HasNormals())
         {
             vector.x = mesh->mNormals[i].x;
             vector.y = mesh->mNormals[i].y;
             vector.z = mesh->mNormals[i].z;
-            vertex.Normal = vector;
+            vertex.Normal = normalMatrix * vector;
         }
         // texture coordinates
         if (mesh->mTextureCoords[0]) // does the mesh contain texture coordinates?

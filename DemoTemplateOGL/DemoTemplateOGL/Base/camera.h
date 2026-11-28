@@ -242,6 +242,9 @@ public:
     }
     void calculateZoomPlayer(float val) {
         DistanceFromPlayer -= val * 0.5f;
+        // la camara orbital nunca se acerca tanto como para quedar dentro de la malla de Dash
+        if (DistanceFromPlayer < 6.0f) DistanceFromPlayer = 6.0f;
+        if (DistanceFromPlayer > 40.0f) DistanceFromPlayer = 40.0f;
     }
     float calculateHorizontalDistance() {
         return DistanceFromPlayer * glm::cos(glm::radians(Pitch));

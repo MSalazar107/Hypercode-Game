@@ -128,8 +128,8 @@ private:
     // loads a model with supported ASSIMP extensions from file and stores the resulting meshes in the meshes vector.
     void loadModel(string const& path, bool rotationX = false, bool rotationY = true);
     // processes a node in a recursive fashion. Processes each individual mesh located at the node and repeats this process on its children nodes (if any).
-    void processNode(aiNode* node, const aiScene* scene, bool rotationX = false, bool rotationY = true);
-    void processMesh(aiMesh* mesh, const aiScene* scene, bool rotationX = false, bool rotationY = true);
+    void processNode(aiNode* node, const aiScene* scene, bool rotationX, bool rotationY, glm::mat4 parentTransform = glm::mat4(1.0f));
+    void processMesh(aiMesh* mesh, const aiScene* scene, bool rotationX, bool rotationY, const glm::mat4& transform);
     // checks all material textures of a given type and loads the textures if they're not loaded yet.
     // the required info is returned as a Texture struct.
     void loadMaterialTextures(vector<Texture> &textures, aiMaterial* mat, aiTextureType type, string typeName, const aiScene *scene, bool rotationX = false, bool rotationY = true);

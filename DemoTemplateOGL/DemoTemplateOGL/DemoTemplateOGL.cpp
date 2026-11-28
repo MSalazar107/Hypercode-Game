@@ -11,7 +11,7 @@
 #include <glm/gtc/type_ptr.hpp>
 
 #include "Base/glext.h"
-#include "Base/wglext.h"
+#include "Base/wglext.h"    
 #include "Base/model.h"
 #include "Base/Scene.h"
 #include "Scenario.h"
@@ -116,11 +116,11 @@ int startGameEngine(void *ptrMsg){
     //5, ye - 1,-5
     //MainModel *model = new MainModel(hWnd, "models/Cube.obj", translate);
     Camera* camera = Camera::getInstance();
-    Model* model = new Model("models/BaseSpiderman/BaseSpiderman.obj", translate, camera);
+    Model* model = new Model("models/Dash/dash_mixamo.glb", translate, camera);
     model->setTranslate(&translate);
     camera->setFront(v);
-    camera->setCharacterHeight(4.0);
-    scale = glm::vec3(1.0f, 1.0f, 1.0f);	// it's a bit too big for our scene, so scale it down
+    camera->setCharacterHeight(4.0);   // altura de la cabeza/ojos de Dash (mide ~4.27 con escala 0.4); en esta vista no se dibuja su malla
+    scale = glm::vec3(0.4f, 0.4f, 0.4f);	// Dash mide ~10.7 unidades; a 0.4 queda de ~4.3 (altura de camara 4.0)
     model->setScale(&scale);
     model->setTranslate(&translate);
     Texto *fps = NULL;
@@ -185,7 +185,10 @@ bool checkInput(GameActions *actions, Scene* scene) {
     if (gamePadEvents(actions)){
     } else {
         mouseActions();
-        KeysEvents(actions);
+        if (!minijuegoActivo && !jugadorMuerto && !juegoTerminado)
+            KeysEvents(actions);      // con un minijuego abierto (o si Dash murio) no se mueve ni salta
+        else
+            cDelta.setMouseWheel(0);
     }
     Model* OGLobj = scene->getMainModel();
     if (actions->displayHitboxStats){
@@ -702,20 +705,62 @@ int finishProgram(void *ptr){
 #endif
 }
 
+// boton del gamepad como tecla
+static void padTecla(int tecla, bool presionado, bool& previo) {
+    if (presionado != previo) {
+        KEYS[tecla] = presionado;
+        previo = presionado;
+    }
+}
+
 int gamePadEvents(GameActions *actions){
 #ifdef _WIN32 
     if (gamPad->IsConnected()) {
-        //convierto a flotante el valor analogico de tipo entero
-        double grados = (float)gamPad->GetState().Gamepad.sThumbLX / 32767.0;
-        //debido a que los controles se aguadean con el uso entonces ya no dan el cero
-        //en el centro, por eso lo comparo con una ventana de aguadencia de mi control
-        if (grados > 0.19 || grados < -0.19)
-            //model->CamaraGiraY(grados * 3.0);
-            actions->setAngle(grados * 3.0);
-        float velocidad = (float)gamPad->GetState().Gamepad.sThumbLY / 32767;
-        if (velocidad > 0.19 || velocidad < -0.19) {
-            //model->movePosition(velocidad);
-            actions->advance = velocidad;
+        const XINPUT_GAMEPAD g = gamPad->GetState().Gamepad;
+        const bool libre = !minijuegoActivo && !jugadorMuerto && !juegoTerminado;
+        const WORD b = g.wButtons;
+        float lx = (float)g.sThumbLX / 32767.0f, ly = (float)g.sThumbLY / 32767.0f;
+        float rx = (float)g.sThumbRX / 32767.0f, ry = (float)g.sThumbRY / 32767.0f;
+
+        // botones como teclas
+        static bool pDisparo = false, pRecarga = false, pUsar = false, pEnter = false, pSalir = false, pEspacio = false;
+        static bool pDir[8] = { false };
+        padTecla(input.F, libre && ((g.bRightTrigger > 100) || (b & XINPUT_GAMEPAD_RIGHT_SHOULDER)), pDisparo);
+        padTecla(input.R, libre && (b & XINPUT_GAMEPAD_X), pRecarga);
+        padTecla(input.E, (b & XINPUT_GAMEPAD_B) != 0, pUsar);
+        padTecla(input.Enter, (b & XINPUT_GAMEPAD_START) != 0, pEnter);
+        padTecla(input.Escape, (b & (XINPUT_GAMEPAD_Y | XINPUT_GAMEPAD_BACK)) != 0, pSalir);
+        padTecla(input.Space, (b & XINPUT_GAMEPAD_A) != 0, pEspacio);
+
+        // minijuego: cruceta o stick como flechas y WASD
+        bool arriba = minijuegoActivo && ((b & XINPUT_GAMEPAD_DPAD_UP) || ly > 0.5f);
+        bool abajo = minijuegoActivo && ((b & XINPUT_GAMEPAD_DPAD_DOWN) || ly < -0.5f);
+        bool izq = minijuegoActivo && ((b & XINPUT_GAMEPAD_DPAD_LEFT) || lx < -0.5f);
+        bool der = minijuegoActivo && ((b & XINPUT_GAMEPAD_DPAD_RIGHT) || lx > 0.5f);
+        padTecla(input.Up, arriba, pDir[0]);
+        padTecla(input.W, arriba, pDir[1]);
+        padTecla(input.Down, abajo, pDir[2]);
+        padTecla(input.S, abajo, pDir[3]);
+        padTecla(input.Left, izq, pDir[4]);
+        padTecla(input.A, izq, pDir[5]);
+        padTecla(input.Right, der, pDir[6]);
+        padTecla(input.D, der, pDir[7]);
+
+        if (libre) {
+            //los controles se aguadean con el uso, por eso la ventana de 0.19 alrededor del centro
+            // stick izquierdo: avanzar y moverse de lado
+            if (ly > 0.19f || ly < -0.19f)
+                actions->advance = ly > 0.0f ? 1 : -1;
+            if (lx > 0.19f || lx < -0.19f)
+                actions->hAdvance = lx > 0.0f ? -1 : 1;
+            // stick derecho: girar y mirar arriba o abajo
+            if (rx > 0.19f || rx < -0.19f)
+                actions->sideAdvance = rx > 0.0f ? -1 : 1;
+            if (ry > 0.19f || ry < -0.19f)
+                actions->setPitch(-ry * 3.0f);
+            // boton A = saltar
+            if ((b & XINPUT_GAMEPAD_A) && *actions->jump == 0)
+                *actions->jump = 20;
         }
         return 1;
     } else
